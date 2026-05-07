@@ -84,6 +84,13 @@ public class BLL_HopDongBLL {
     public ArrayList<DTO_HopDong> getHopDongHieuLuc() {
         return daoHopDong.getHopDongHieuLuc();
     }
+
+    // =========================
+    // LẤY THEO ID
+    // =========================
+    public DTO_HopDong getHopDongById(int maHopDong) {
+        return timHopDongTheoMa(maHopDong);
+    }
 }
 
 

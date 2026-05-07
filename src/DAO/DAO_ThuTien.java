@@ -6,8 +6,12 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class DAO_ThuTien {
+
+    private static final Logger LOGGER = Logger.getLogger(DAO_ThuTien.class.getName());
 
     public static boolean thuTienHoaDon(int maHoaDon, String nguoiThu) {
         String sql = "{CALL sp_ThuTienHoaDon(?, ?)}";
@@ -26,7 +30,7 @@ public class DAO_ThuTien {
             try {
                 return thuTienHoaDonFallback(maHoaDon, nguoiThu);
             } catch (Exception ex) {
-                ex.printStackTrace();
+                LOGGER.log(Level.WARNING, "Thu tiền hóa đơn thất bại");
                 return false;
             }
         }
@@ -87,33 +91,33 @@ public class DAO_ThuTien {
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setInt(1, maHoaDon);
-            ResultSet rs = ps.executeQuery();
+            try (ResultSet rs = ps.executeQuery()) {
 
-            if (rs.next()) {
-                DTO_BienLai bl = new DTO_BienLai();
-                bl.setMaHoaDon(rs.getInt("MaHoaDon"));
-                bl.setTongTien(rs.getDouble("TongTien"));
-                bl.setTenKhachHang(rs.getString("tenKH"));
-                bl.setTenPhong(rs.getString("TenPhong"));
-                bl.setNguoiThu("Admin"); // Tạm thời là Admin, có thể thay đổi
-                
-                // Lấy ngày từ GETDATE()
-                try {
-                    java.sql.Date sqlDate = rs.getDate("NgayThu");
-                    if (sqlDate != null) {
-                        bl.setNgayThu(new java.util.Date(sqlDate.getTime()));
-                    } else {
-                        bl.setNgayThu(new java.util.Date()); // Nếu null, dùng hôm nay
+                if (rs.next()) {
+                    DTO_BienLai bl = new DTO_BienLai();
+                    bl.setMaHoaDon(rs.getInt("MaHoaDon"));
+                    bl.setTongTien(rs.getDouble("TongTien"));
+                    bl.setTenKhachHang(rs.getString("tenKH"));
+                    bl.setTenPhong(rs.getString("TenPhong"));
+                    bl.setNguoiThu("Admin");
+
+                    try {
+                        java.sql.Date sqlDate = rs.getDate("NgayThu");
+                        if (sqlDate != null) {
+                            bl.setNgayThu(new java.util.Date(sqlDate.getTime()));
+                        } else {
+                            bl.setNgayThu(new java.util.Date());
+                        }
+                    } catch (SQLException ex) {
+                        bl.setNgayThu(new java.util.Date());
                     }
-                } catch (Exception ex) {
-                    bl.setNgayThu(new java.util.Date()); // Fallback: hôm nay
+
+                    return bl;
                 }
-                
-                return bl;
             }
 
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOGGER.log(Level.WARNING, "Không thể lấy biên lai");
         }
 
         return null;

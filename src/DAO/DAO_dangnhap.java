@@ -3,6 +3,8 @@ package DAO;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import javax.sql.rowset.CachedRowSet;
+import javax.sql.rowset.RowSetProvider;
 
 public class DAO_dangnhap {
 
@@ -11,22 +13,24 @@ public class DAO_dangnhap {
     // =========================
     public static ResultSet dangNhap(String tenDangNhap) {
 
-        try {
-            Connection conn = connection.getConnection();
-
-            String sql = """
+        String sql = """
             SELECT mauser, tenuser, password, hovaten, role, maPhong, maKH
             FROM [dbo].[user]
             WHERE tenuser = ?
         """;
 
-            PreparedStatement ps = conn.prepareStatement(sql);
+        try (Connection conn = connection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
             ps.setString(1, tenDangNhap);
 
-            return ps.executeQuery();
+            try (ResultSet rs = ps.executeQuery()) {
+                CachedRowSet crs = RowSetProvider.newFactory().createCachedRowSet();
+                crs.populate(rs);
+                return crs;
+            }
 
         } catch (Exception e) {
-            e.printStackTrace();
             return null;
         }
     }
@@ -36,14 +40,16 @@ public class DAO_dangnhap {
     // =========================
     public static ResultSet kiemTraTrung() {
 
-        try {
-            Connection conn = connection.getConnection();
+        try (Connection conn = connection.getConnection()) {
             String sql = "SELECT * FROM [dbo].[user]";
-            PreparedStatement ps = conn.prepareStatement(sql);
-            return ps.executeQuery();
+            try (PreparedStatement ps = conn.prepareStatement(sql);
+                 ResultSet rs = ps.executeQuery()) {
+                CachedRowSet crs = RowSetProvider.newFactory().createCachedRowSet();
+                crs.populate(rs);
+                return crs;
+            }
 
         } catch (Exception e) {
-            e.printStackTrace();
             return null;
         }
     }
@@ -64,7 +70,6 @@ public class DAO_dangnhap {
         return ps.executeUpdate() > 0;
 
     } catch (Exception e) {
-        e.printStackTrace();
         return false;
     }
 }

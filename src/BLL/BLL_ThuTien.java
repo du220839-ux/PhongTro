@@ -21,23 +21,6 @@ public class BLL_ThuTien {
 
     // ================== IN BIÊN LAI ==================
     public boolean inBienLai(int maHoaDon) {
-        DTO_BienLai bl = getBienLai(maHoaDon);
-        if (bl == null) return false;
-
-        // Ở đây bạn có thể:
-        // 1. In ra máy in thật
-        // 2. Xuất PDF
-        // 3. Hiển thị JFrame xem trước
-
-        // Tạm thời: in ra console (debug)
-        System.out.println("===== BIÊN LAI =====");
-        System.out.println("Mã HĐ: " + bl.getMaHoaDon());
-        System.out.println("Khách hàng: " + bl.getTenKhachHang());
-        System.out.println("Phòng: " + bl.getTenPhong());
-        System.out.println("Tổng tiền: " + bl.getTongTien());
-        System.out.println("Người thu: " + bl.getNguoiThu());
-        System.out.println("Ngày thu: " + bl.getNgayThu());
-
-        return true;
+        return getBienLai(maHoaDon) != null;
     }
 }

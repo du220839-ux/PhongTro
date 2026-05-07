@@ -2,9 +2,8 @@ package GUI;
 
 import BLL.BLL_ThuTien;
 import DTO.DTO_BienLai;
+import util.CurrencyUtil;
 import java.awt.*;
-import java.text.NumberFormat;
-import java.util.Locale;
 import javax.swing.*;
 
 public class GUI_ThuTien extends JPanel {
@@ -16,7 +15,7 @@ public class GUI_ThuTien extends JPanel {
     private JButton btnInBienLai;
     private JButton btnMaQR;
 
-    private BLL_ThuTien bll = new BLL_ThuTien();
+    private final BLL_ThuTien bll = new BLL_ThuTien();
 
     public GUI_ThuTien() {
         initUI();
@@ -33,15 +32,12 @@ public class GUI_ThuTien extends JPanel {
             // Lấy số tiền từ biên lai/hóa đơn nếu có
             DTO_BienLai bl = bll.getBienLai(maHoaDon);
             if (bl != null && bl.getTongTien() > 0) {
-                NumberFormat vn = NumberFormat.getInstance(new Locale("vi", "VN"));
-                txtSoTien.setText(vn.format(bl.getTongTien()) + " VNĐ");
+                txtSoTien.setText(CurrencyUtil.formatVND(bl.getTongTien()));
                 txtSoTien.setBackground(new Color(220, 240, 220));
             } else {
                 txtSoTien.setText("0 VNĐ");
             }
-        } catch (Exception ex) {
-            System.err.println("Lỗi khi lấy biên lai: " + ex.getMessage());
-            ex.printStackTrace();
+        } catch (RuntimeException ex) {
             txtSoTien.setText("0 VNĐ");
         }
     }
@@ -136,8 +132,8 @@ public class GUI_ThuTien extends JPanel {
 
         } catch (NumberFormatException ex) {
             JOptionPane.showMessageDialog(this, "Mã hóa đơn không hợp lệ!");
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, "Lỗi: " + ex.getMessage());
+        } catch (RuntimeException ex) {
+            JOptionPane.showMessageDialog(this, "Có lỗi khi thực hiện thu tiền.");
         }
     }
 
@@ -205,17 +201,19 @@ public class GUI_ThuTien extends JPanel {
         JButton btnDong = new JButton("Đóng");
         
         btnSaoChep.addActionListener(e -> {
-            String noiDung = "Ngân hàng: MB Bank\n" +
-                           "Tài khoản: 1899999918530010\n" +
-                           "Chủ tài khoản: TRỌNG THU NHAM\n" +
-                           "Nội dung: HÓA ĐƠN " + txtMaHoaDon.getText() + "\n" +
-                           "Số tiền: " + txtSoTien.getText();
+            String noiDung = """
+                    Ngân hàng: MB Bank
+                    Tài khoản: 1899999918530010
+                    Chủ tài khoản: TRỌNG THU NHAM
+                    Nội dung: HÓA ĐƠN %s
+                    Số tiền: %s
+                    """.formatted(txtMaHoaDon.getText(), txtSoTien.getText());
             
             try {
                 java.awt.datatransfer.StringSelection ss = new java.awt.datatransfer.StringSelection(noiDung);
                 java.awt.Toolkit.getDefaultToolkit().getSystemClipboard().setContents(ss, null);
                 JOptionPane.showMessageDialog(dialog, "✅ Đã sao chép!");
-            } catch (Exception ex) {
+            } catch (IllegalStateException | SecurityException ex) {
                 JOptionPane.showMessageDialog(dialog, "❌ Lỗi sao chép!");
             }
         });

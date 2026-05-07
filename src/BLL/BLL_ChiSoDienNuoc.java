@@ -6,7 +6,7 @@ import java.util.ArrayList;
 
 public class BLL_ChiSoDienNuoc {
 
-    private DAO_ChiSoDienNuoc dao = new DAO_ChiSoDienNuoc();
+    private final DAO_ChiSoDienNuoc dao = new DAO_ChiSoDienNuoc();
 
     // ================= GET ALL =================
     public ArrayList<DTO_ChiSoDienNuoc> getAll() {

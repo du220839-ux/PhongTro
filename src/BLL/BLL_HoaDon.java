@@ -6,7 +6,7 @@ import java.util.ArrayList;
 
 public class BLL_HoaDon {
 
-    private DAO_HoaDon dao = new DAO_HoaDon();
+    private final DAO_HoaDon dao = new DAO_HoaDon();
 
     // ================= GET ALL =================
     public ArrayList<DTO_HoaDon> getAll() {

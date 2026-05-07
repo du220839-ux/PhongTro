@@ -12,7 +12,7 @@ public class GUI_LichSuThanhToan extends JPanel {
     private JTable table;
     private DefaultTableModel model;
     private int maHopDong;
-    private BLL_HoaDon bll = new BLL_HoaDon();
+    private final BLL_HoaDon bll = new BLL_HoaDon();
 
     public GUI_LichSuThanhToan(int maHopDong) {
         this.maHopDong = maHopDong;
@@ -40,8 +40,8 @@ public class GUI_LichSuThanhToan extends JPanel {
         add(new JScrollPane(table), BorderLayout.CENTER);
 
         JPanel pnl = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        JButton btnRefresh = new JButton("🔄 Tải lại");
-        JButton btnXemBienLai = new JButton("📄 Xem biên lai");
+        JButton btnRefresh = new JButton("Tải lại");
+        JButton btnXemBienLai = new JButton("Xem biên lai");
         pnl.add(btnXemBienLai);
         pnl.add(btnRefresh);
         add(pnl, BorderLayout.SOUTH);

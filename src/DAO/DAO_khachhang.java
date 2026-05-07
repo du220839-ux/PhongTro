@@ -3,8 +3,12 @@ package DAO;
 import DTO.DTO_KhachHang;
 import java.sql.*;
 import java.util.ArrayList;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class DAO_khachhang {
+
+    private static final Logger LOGGER = Logger.getLogger(DAO_khachhang.class.getName());
 
     // ================== LẤY CONNECTION AN TOÀN ==================
     private static Connection getConn() throws Exception {
@@ -28,7 +32,7 @@ public class DAO_khachhang {
                 list.add(readKH(rs));
 
         } catch (Exception e) {
-            e.printStackTrace();
+            LOGGER.log(Level.WARNING, "Không thể tải danh sách khách hàng");
         }
         return list;
     }
@@ -65,7 +69,7 @@ public class DAO_khachhang {
         } catch (SQLIntegrityConstraintViolationException e) {
             System.out.println("❌ CCCD bị trùng hoặc FK lỗi");
         } catch (Exception e) {
-            e.printStackTrace();
+            LOGGER.log(Level.WARNING, "Không thể thêm khách hàng");
         }
         return false;
     }
@@ -104,7 +108,7 @@ public class DAO_khachhang {
             return ps.executeUpdate() > 0;
 
         } catch (Exception e) {
-            e.printStackTrace();
+            LOGGER.log(Level.WARNING, "Không thể cập nhật khách hàng");
         }
         return false;
     }
@@ -121,7 +125,7 @@ public class DAO_khachhang {
             return ps.executeUpdate() > 0;
 
         } catch (Exception e) {
-            e.printStackTrace();
+            LOGGER.log(Level.WARNING, "Không thể xóa khách hàng");
         }
         return false;
     }
@@ -137,14 +141,36 @@ public class DAO_khachhang {
 
             ps.setString(1, "%" + keyword + "%");
 
-            ResultSet rs = ps.executeQuery();
-            while (rs.next())
-                list.add(readKH(rs));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next())
+                    list.add(readKH(rs));
+            }
 
         } catch (Exception e) {
-            e.printStackTrace();
+            LOGGER.log(Level.WARNING, "Không thể tìm kiếm khách hàng");
         }
         return list;
+    }
+
+    // ================== GET BY ID ==================
+    public static DTO_KhachHang getById(int maKH) {
+        String sql = "SELECT * FROM KH WHERE maKH = ?";
+
+        try (Connection conn = getConn();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, maKH);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return readKH(rs);
+                }
+            }
+
+        } catch (Exception e) {
+            LOGGER.log(Level.WARNING, "Không thể tìm khách hàng với mã: " + maKH);
+        }
+        return null;
     }
 
     // ================== HÀM ĐỌC KH ==================

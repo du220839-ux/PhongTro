@@ -19,7 +19,7 @@ public class BLL_phong {
             DTO_phong p = DAO_phong.getById(maPhong);
             if (p != null) list.add(p);
         } catch (Exception e) {
-            thongbao.thongbao("Lỗi lấy phòng!", "Thông báo");
+            thongbao.hienThongBao("Lỗi lấy phòng!", "Thông báo");
         }
 
         return list;
@@ -31,15 +31,15 @@ public class BLL_phong {
 
     public boolean themPhong(DTO_phong p) {
         if (p.getTenPhong().trim().isEmpty()) {
-            thongbao.thongbao("Tên phòng trống!", "Cảnh báo");
+            thongbao.hienThongBao("Tên phòng trống!", "Cảnh báo");
             return false;
         }
         if (p.getDientich() <= 0) {
-            thongbao.thongbao("Diện tích sai!", "Cảnh báo");
+            thongbao.hienThongBao("Diện tích sai!", "Cảnh báo");
             return false;
         }
         if (p.getGia() <= 0) {
-            thongbao.thongbao("Giá sai!", "Cảnh báo");
+            thongbao.hienThongBao("Giá sai!", "Cảnh báo");
             return false;
         }
         return DAO_phong.themPhong(p);
@@ -47,7 +47,7 @@ public class BLL_phong {
 
     public boolean capNhatPhong(DTO_phong p) {
         if (p.getMaphong() <= 0) {
-            thongbao.thongbao("Chưa chọn phòng!", "Cảnh báo");
+            thongbao.hienThongBao("Chưa chọn phòng!", "Cảnh báo");
             return false;
         }
         return DAO_phong.capNhatPhong(p);
@@ -55,7 +55,7 @@ public class BLL_phong {
 
     public boolean xoaPhong(int maPhong) {
         if (maPhong <= 0) {
-            thongbao.thongbao("Chưa chọn phòng!", "Cảnh báo");
+            thongbao.hienThongBao("Chưa chọn phòng!", "Cảnh báo");
             return false;
         }
         return DAO_phong.xoaPhong(maPhong);
@@ -63,5 +63,9 @@ public class BLL_phong {
 
     public boolean capNhatTrangThai(int maPhong, String tt) {
         return DAO_phong.capNhatTrangThai(maPhong, tt);
+    }
+
+    public DTO_phong getPhongById(int maPhong) {
+        return DAO_phong.getById(maPhong);
     }
 }

@@ -2,8 +2,12 @@ package DAO;
 
 import DTO.DTO_ThongKe;
 import java.sql.*;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class DAO_ThongKe {
+
+    private static final Logger LOGGER = Logger.getLogger(DAO_ThongKe.class.getName());
 
     public DTO_ThongKe layThongKe() {
 
@@ -13,37 +17,47 @@ public class DAO_ThongKe {
 
             // ===== TỔNG PHÒNG =====
             String sql1 = "SELECT COUNT(*) FROM phong";
-            ResultSet rs1 = conn.createStatement().executeQuery(sql1);
-            if (rs1.next()) tk.setTongPhong(rs1.getInt(1));
+            try (PreparedStatement ps1 = conn.prepareStatement(sql1);
+                 ResultSet rs1 = ps1.executeQuery()) {
+                if (rs1.next()) tk.setTongPhong(rs1.getInt(1));
+            }
 
             // ===== PHÒNG ĐANG THUÊ =====
             String sql2 = "SELECT COUNT(*) FROM phong WHERE trangthai = N'Đang thuê'";
-            ResultSet rs2 = conn.createStatement().executeQuery(sql2);
-            if (rs2.next()) tk.setPhongDangThue(rs2.getInt(1));
+            try (PreparedStatement ps2 = conn.prepareStatement(sql2);
+                 ResultSet rs2 = ps2.executeQuery()) {
+                if (rs2.next()) tk.setPhongDangThue(rs2.getInt(1));
+            }
 
             // ===== PHÒNG TRỐNG =====
             String sql3 = "SELECT COUNT(*) FROM phong WHERE trangthai = N'Trống'";
-            ResultSet rs3 = conn.createStatement().executeQuery(sql3);
-            if (rs3.next()) tk.setPhongTrong(rs3.getInt(1));
+            try (PreparedStatement ps3 = conn.prepareStatement(sql3);
+                 ResultSet rs3 = ps3.executeQuery()) {
+                if (rs3.next()) tk.setPhongTrong(rs3.getInt(1));
+            }
 
             // ===== HỢP ĐỒNG HIỆU LỰC =====
             String sql4 = "SELECT COUNT(*) FROM HopDong WHERE TrangThai = N'Đang hiệu lực'";
-            ResultSet rs4 = conn.createStatement().executeQuery(sql4);
-            if (rs4.next()) tk.setHopDongHieuLuc(rs4.getInt(1));
+            try (PreparedStatement ps4 = conn.prepareStatement(sql4);
+                 ResultSet rs4 = ps4.executeQuery()) {
+                if (rs4.next()) tk.setHopDongHieuLuc(rs4.getInt(1));
+            }
 
             // ===== TỔNG TIỀN THÁNG NÀY =====
             String sql5 = """
-                SELECT ISNULL(SUM(SoTien),0)
+                SELECT ISNULL(SUM(tongTien),0)
                 FROM HoaDon
-                WHERE MONTH(NgayLap)=MONTH(GETDATE())
-                AND YEAR(NgayLap)=YEAR(GETDATE())
+                WHERE thang = MONTH(GETDATE())
+                AND nam = YEAR(GETDATE())
             """;
 
-            ResultSet rs5 = conn.createStatement().executeQuery(sql5);
-            if (rs5.next()) tk.setTongTienThang(rs5.getDouble(1));
+            try (PreparedStatement ps5 = conn.prepareStatement(sql5);
+                 ResultSet rs5 = ps5.executeQuery()) {
+                if (rs5.next()) tk.setTongTienThang(rs5.getDouble(1));
+            }
 
         } catch (Exception e) {
-            e.printStackTrace();
+            LOGGER.log(Level.WARNING, "Không thể lấy dữ liệu thống kê");
         }
 
         return tk;

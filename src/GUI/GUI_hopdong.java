@@ -11,8 +11,9 @@ import java.awt.event.*;
 import java.sql.Date;
 import javax.swing.*;
 import javax.swing.border.*;
-import javax.swing.table.DefaultTableModel;
 import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.DefaultTableModel;
+import util.CurrencyUtil;
 
 public class GUI_hopdong extends JPanel {
 
@@ -27,8 +28,6 @@ public class GUI_hopdong extends JPanel {
 
     private final BLL_HopDongBLL bllHopDong = new BLL_HopDongBLL();
     private final BLL_phong bllPhong = new BLL_phong();
-    private final BLL_KhachHang bllKH = new BLL_KhachHang();
-
     // Demo: giả sử admin = NV có mã = 1
     private final int maNV_DangNhap = 3;
 
@@ -36,8 +35,6 @@ public class GUI_hopdong extends JPanel {
     private static final Color PRIMARY_COLOR = new Color(41, 128, 185);
     private static final Color PRIMARY_LIGHT = new Color(52, 152, 219);
     private static final Color SUCCESS_COLOR = new Color(46, 204, 113);
-    private static final Color WARNING_COLOR = new Color(230, 126, 34);
-    private static final Color DANGER_COLOR = new Color(231, 76, 60);
     private static final Color BACKGROUND_COLOR = new Color(236, 240, 241);
     private static final Color TEXT_COLOR = new Color(44, 62, 80);
     private static final Color LIGHT_GRAY = new Color(189, 195, 199);
@@ -226,13 +223,16 @@ public class GUI_hopdong extends JPanel {
         panel.setLayout(layout);
 
         JButton btnThem = createStyledButton("+ Lập hợp đồng", SUCCESS_COLOR);
+        JButton btnXem = createStyledButton("👁 Xem hợp đồng", PRIMARY_COLOR);
         JButton btnLamMoi = createStyledButton("↻ Làm mới", new Color(149, 165, 166));
 
         panel.add(btnThem);
+        panel.add(btnXem);
         panel.add(btnLamMoi);
 
         // ===== EVENTS =====
         btnThem.addActionListener(e -> themHopDong());
+        btnXem.addActionListener(e -> xemHopDong());
         btnLamMoi.addActionListener(e -> loadAll());
 
         return panel;
@@ -313,7 +313,7 @@ public class GUI_hopdong extends JPanel {
 
     private void loadComboKH() {
         cboKH.removeAllItems();
-        for (DTO_KhachHang kh : bllKH.getAllKhachHang()) {
+        for (DTO_KhachHang kh : BLL_KhachHang.getAllKhachHang()) {
             cboKH.addItem(kh);
         }
     }
@@ -321,7 +321,7 @@ public class GUI_hopdong extends JPanel {
     private void autoFillGiaPhong() {
         DTO_phong p = (DTO_phong) cboPhong.getSelectedItem();
         if (p != null) {
-            txtGiaThue.setText(String.format("%.0f", p.getGia()));
+            txtGiaThue.setText(CurrencyUtil.formatVNDNumber(p.getGia()));
         }
     }
 
@@ -336,8 +336,8 @@ public class GUI_hopdong extends JPanel {
                     hd.getMaPhong(),
                     hd.getNgayBatDau(),
                     hd.getNgayKetThuc(),
-                    String.format("%.0f", hd.getGiaThue()),
-                    String.format("%.0f", hd.getTienCoc())
+                    CurrencyUtil.formatVNDNumber(hd.getGiaThue()),
+                    CurrencyUtil.formatVNDNumber(hd.getTienCoc())
             });
         }
     }
@@ -371,7 +371,7 @@ public class GUI_hopdong extends JPanel {
                 return;
             }
 
-            double tienCoc = Double.parseDouble(tienCocTxt);
+            double tienCoc = CurrencyUtil.parseVND(tienCocTxt);
 
             // Validate dates
             java.util.Date bdDate = (java.util.Date) spNgayBD.getValue();
@@ -388,7 +388,7 @@ public class GUI_hopdong extends JPanel {
             hd.setMaNV(maNV_DangNhap);
             hd.setNgayBatDau(new Date(bdDate.getTime()));
             hd.setNgayKetThuc(new Date(ktDate.getTime()));
-            hd.setGiaThue(Double.parseDouble(txtGiaThue.getText()));
+            hd.setGiaThue(CurrencyUtil.parseVND(txtGiaThue.getText()));
             hd.setTienCoc(tienCoc);
 
             if (bllHopDong.themHopDong(hd)) {
@@ -401,7 +401,7 @@ public class GUI_hopdong extends JPanel {
 
         } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(this, "Vui lòng nhập đúng định dạng số cho tiền cọc!", "Lỗi nhập liệu", JOptionPane.ERROR_MESSAGE);
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             JOptionPane.showMessageDialog(this, "Lỗi: " + e.getMessage(), "Lỗi", JOptionPane.ERROR_MESSAGE);
         }
     }
@@ -410,5 +410,43 @@ public class GUI_hopdong extends JPanel {
         txtTienCoc.setText("");
         cboPhong.setSelectedIndex(-1);
         cboKH.setSelectedIndex(-1);
+    }
+
+    // ================= XEM HỢP ĐỒNG =================
+
+    private void xemHopDong() {
+        int selectedRow = tblHopDong.getSelectedRow();
+        
+        if (selectedRow < 0) {
+            JOptionPane.showMessageDialog(this, "Vui lòng chọn hợp đồng cần xem", 
+                    "Thông báo", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        try {
+            int maHD = (int) model.getValueAt(selectedRow, 0);
+            
+            // Get contract details
+            DTO_HopDong hopDong = bllHopDong.getHopDongById(maHD);
+            if (hopDong == null) {
+                JOptionPane.showMessageDialog(this, "Không tìm thấy hợp đồng", 
+                        "Lỗi", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            // Get customer info
+            DTO_KhachHang khachHang = BLL_KhachHang.getKhachHangById(hopDong.getMaKH());
+            
+            // Get room info
+            DTO_phong phong = bllPhong.getPhongById(hopDong.getMaPhong());
+
+            // Open contract form
+            GUI_HopDongForm contractForm = new GUI_HopDongForm(hopDong, khachHang, phong);
+            contractForm.setVisible(true);
+
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Lỗi: " + e.getMessage(), 
+                    "Lỗi", JOptionPane.ERROR_MESSAGE);
+        }
     }
 }

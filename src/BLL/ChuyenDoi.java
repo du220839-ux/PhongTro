@@ -18,7 +18,7 @@ public class ChuyenDoi {
         try {
             return df.parse(ngay);
         } catch (ParseException ex) {
-            System.out.println("lỗi ngày");
+            Logger.getLogger(ChuyenDoi.class.getName()).log(Level.FINE, "Lỗi chuyển đổi ngày");
         }
         return null;
     }
@@ -37,7 +37,7 @@ public class ChuyenDoi {
         try {
             return NumberFormat.getNumberInstance().parse(chuSo).doubleValue();
         } catch (ParseException ex) {
-            System.out.println("lỗi chuyển số");
+            Logger.getLogger(ChuyenDoi.class.getName()).log(Level.FINE, "Lỗi chuyển đổi số");
             return 0;
         }
     }

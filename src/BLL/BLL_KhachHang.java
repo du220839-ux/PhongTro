@@ -40,4 +40,9 @@ public class BLL_KhachHang {
         if (kh.getDienThoai() == null || kh.getDienThoai().trim().isEmpty()) return false;
         return true;
     }
+
+    // ================== GET BY ID ==================
+    public static DTO_KhachHang getKhachHangById(int maKH) {
+        return DAO_khachhang.getById(maKH);
+    }
 }

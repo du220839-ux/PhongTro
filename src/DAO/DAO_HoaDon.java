@@ -3,8 +3,12 @@ package DAO;
 import DTO.DTO_HoaDon;
 import java.sql.*;
 import java.util.ArrayList;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class DAO_HoaDon {
+
+    private static final Logger LOGGER = Logger.getLogger(DAO_HoaDon.class.getName());
 
     // ================= GET ALL =================
     public ArrayList<DTO_HoaDon> getAll() {
@@ -21,7 +25,7 @@ public class DAO_HoaDon {
             }
 
         } catch (Exception e) {
-            e.printStackTrace();
+            LOGGER.log(Level.WARNING, "Không thể lấy danh sách hóa đơn");
         }
         return list;
     }
@@ -47,7 +51,7 @@ public class DAO_HoaDon {
             }
 
         } catch (Exception e) {
-            e.printStackTrace();
+            LOGGER.log(Level.WARNING, "Không thể kiểm tra trùng hóa đơn");
         }
         return false;
     }
@@ -77,7 +81,7 @@ public class DAO_HoaDon {
             return ps.executeUpdate() > 0;
 
         } catch (Exception e) {
-            e.printStackTrace();
+            LOGGER.log(Level.WARNING, "Không thể thêm hóa đơn");
         }
         return false;
     }
@@ -95,7 +99,7 @@ public class DAO_HoaDon {
             return ps.executeUpdate() > 0;
 
         } catch (Exception e) {
-            e.printStackTrace();
+            LOGGER.log(Level.WARNING, "Không thể cập nhật trạng thái hóa đơn");
         }
         return false;
     }
@@ -128,20 +132,20 @@ public boolean existsHoaDon(int maHopDong, int thang, int nam) {
           AND nam = ?
     """;
 
-    try {
-        Connection conn = connection.getConnection();
-        PreparedStatement ps = conn.prepareStatement(sql);
+    try (Connection conn = connection.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
         ps.setInt(1, maHopDong);
         ps.setInt(2, thang);
         ps.setInt(3, nam);
 
-        ResultSet rs = ps.executeQuery();
-        if (rs.next()) {
-            return rs.getInt(1) > 0;
+        try (ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                return rs.getInt(1) > 0;
+            }
         }
 
     } catch (Exception e) {
-        e.printStackTrace();
+        LOGGER.log(Level.WARNING, "Không thể kiểm tra hóa đơn theo hợp đồng");
     }
     return false;
 }

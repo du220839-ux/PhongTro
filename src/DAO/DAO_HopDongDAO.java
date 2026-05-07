@@ -1,10 +1,15 @@
 package DAO;
 
 import DTO.DTO_HopDong;
+import util.PasswordUtil;
 import java.sql.*;
 import java.util.ArrayList;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class DAO_HopDongDAO {
+
+    private static final Logger LOGGER = Logger.getLogger(DAO_HopDongDAO.class.getName());
 
     // =========================
     // LẤY KẾT NỐI
@@ -29,7 +34,7 @@ public class DAO_HopDongDAO {
             }
 
         } catch (Exception e) {
-            e.printStackTrace();
+            LOGGER.log(Level.WARNING, "Không thể lấy danh sách hợp đồng");
         }
         return list;
     }
@@ -96,7 +101,7 @@ public class DAO_HopDongDAO {
         return true;
 
     } catch (Exception e) {
-        e.printStackTrace();
+        LOGGER.log(Level.WARNING, "Không thể thêm hợp đồng");
     }
     return false;
 }
@@ -132,7 +137,7 @@ public class DAO_HopDongDAO {
             return ps.executeUpdate() > 0;
 
         } catch (Exception e) {
-            e.printStackTrace();
+            LOGGER.log(Level.WARNING, "Không thể cập nhật hợp đồng");
         }
         return false;
     }
@@ -177,7 +182,7 @@ public class DAO_HopDongDAO {
             return true;
 
         } catch (Exception e) {
-            e.printStackTrace();
+            LOGGER.log(Level.WARNING, "Không thể đóng hợp đồng");
         }
         return false;
     }
@@ -196,7 +201,7 @@ public class DAO_HopDongDAO {
             return ps.executeUpdate() > 0;
 
         } catch (Exception e) {
-            e.printStackTrace();
+            LOGGER.log(Level.WARNING, "Không thể xóa hợp đồng");
         }
         return false;
     }
@@ -218,7 +223,7 @@ public class DAO_HopDongDAO {
                 return readHopDong(rs);
 
         } catch (Exception e) {
-            e.printStackTrace();
+            LOGGER.log(Level.WARNING, "Không thể lấy hợp đồng theo ID");
         }
         return null;
     }
@@ -243,7 +248,7 @@ public class DAO_HopDongDAO {
                 list.add(readHopDong(rs));
 
         } catch (Exception e) {
-            e.printStackTrace();
+            LOGGER.log(Level.WARNING, "Không thể lấy hợp đồng hiệu lực");
         }
         return list;
     }
@@ -289,7 +294,7 @@ public class DAO_HopDongDAO {
         }
 
     } catch (Exception e) {
-        e.printStackTrace();
+        LOGGER.log(Level.WARNING, "Không thể lấy hợp đồng theo phòng");
     }
     return null;
 }
@@ -313,7 +318,7 @@ public DTO_HopDong getHopDongTheoKH(int maKH) {
             return readHopDong(rs);
 
     } catch (Exception e) {
-        e.printStackTrace();
+        LOGGER.log(Level.WARNING, "Không thể lấy hợp đồng theo khách hàng");
     }
     return null;
 }
@@ -344,7 +349,7 @@ private void taoUserTuHopDong(Connection conn,
     try (PreparedStatement ps = conn.prepareStatement(insertUser)) {
 
         ps.setString(1, "kh" + hd.getMaKH());
-        ps.setString(2, "123456"); // mật khẩu mặc định
+        ps.setString(2, PasswordUtil.hashPassword("123456"));
         ps.setString(3, tenKH);    // 👈 TÊN KH
         ps.setInt(4, hd.getMaKH());
         ps.setInt(5, hd.getMaPhong());

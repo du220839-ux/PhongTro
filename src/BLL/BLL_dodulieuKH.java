@@ -32,7 +32,7 @@ public class BLL_dodulieuKH {
                 tblModel.addRow(obj);
             }
         } catch (SQLException ex) {
-            thongbao.thongbao("Không đổ được dữ liệu KH", "Lỗi");
+            thongbao.hienThongBao("Không đổ được dữ liệu KH", "Lỗi");
         }
     }
 
@@ -59,7 +59,7 @@ public class BLL_dodulieuKH {
                 tblModel.addRow(obj);
             }
         } catch (SQLException ex) {
-            thongbao.thongbao("Không tìm được dữ liệu KH", "Lỗi");
+            thongbao.hienThongBao("Không tìm được dữ liệu KH", "Lỗi");
         }
     }
 }

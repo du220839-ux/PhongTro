@@ -7,38 +7,76 @@ import DTO.DTO_ChiSoDienNuoc;
 import DTO.DTO_HoaDon;
 import DTO.DTO_HopDong;
 import java.awt.*;
+import java.awt.event.*;
 import java.time.LocalDate;
 import javax.swing.*;
+import javax.swing.border.*;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
+import util.CurrencyUtil;
 
 public class GUI_HoaDon extends JPanel {
 
     private JTable table;
     private DefaultTableModel model;
-    private BLL_HoaDon bll = new BLL_HoaDon();
-    private BLL_ChiSoDienNuoc bllChiSo = new BLL_ChiSoDienNuoc();
+    private final BLL_HoaDon bll = new BLL_HoaDon();
+    private final BLL_ChiSoDienNuoc bllChiSo = new BLL_ChiSoDienNuoc();
     
     // Giá đơn vị (có thể thay đổi theo nhu cầu)
-    private static final double GIA_DIEN = 3500;    // VNĐ/kWh
-    private static final double GIA_NUOC = 7000;    // VNĐ/m³
+    private static final double GIA_DIEN = 3500;     // VNĐ/kWh
+    private static final double GIA_NUOC = 20000;    // VNĐ/m³
+
+    // ===== COLOR PALETTE =====
+    private static final Color PRIMARY_COLOR = new Color(41, 128, 185);
+    private static final Color PRIMARY_LIGHT = new Color(52, 152, 219);
+    private static final Color SUCCESS_COLOR = new Color(46, 204, 113);
+    private static final Color WARNING_COLOR = new Color(230, 126, 34);
+    private static final Color BACKGROUND_COLOR = new Color(236, 240, 241);
+    private static final Color LIGHT_GRAY = new Color(189, 195, 199);
 
     public GUI_HoaDon() {
-        setLayout(new BorderLayout());
-        setBackground(Color.WHITE);
-        setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
-
+        setLayout(new BorderLayout(0, 0));
+        setBackground(BACKGROUND_COLOR);
         initUI();
         loadTable();
     }
 
     // ================= INIT UI =================
     private void initUI() {
-        JLabel lbl = new JLabel("QUẢN LÝ HÓA ĐƠN TIỀN PHÒNG", SwingConstants.CENTER);
-        lbl.setFont(new Font("Segoe UI", Font.BOLD, 22));
-        lbl.setBorder(BorderFactory.createEmptyBorder(0, 0, 15, 0));
-        add(lbl, BorderLayout.NORTH);
+        // ===== TITLE PANEL =====
+        JPanel titlePanel = new JPanel(new BorderLayout());
+        titlePanel.setBackground(PRIMARY_COLOR);
+        titlePanel.setBorder(BorderFactory.createEmptyBorder(15, 20, 15, 20));
+        
+        JLabel lblTitle = new JLabel("QUẢN LÝ HÓA ĐƠN TIỀN PHÒNG");
+        lblTitle.setFont(new Font("Segoe UI", Font.BOLD, 28));
+        lblTitle.setForeground(Color.WHITE);
+        titlePanel.add(lblTitle, BorderLayout.WEST);
+        add(titlePanel, BorderLayout.NORTH);
+
+        // ===== MAIN CONTENT =====
+        JPanel mainPanel = new JPanel(new BorderLayout(10, 10));
+        mainPanel.setBackground(BACKGROUND_COLOR);
+        mainPanel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+
+        // ===== TABLE PANEL =====
+        JPanel tablePanel = createTablePanel();
+        mainPanel.add(tablePanel, BorderLayout.CENTER);
+
+        // ===== BUTTON PANEL =====
+        JPanel btnPanel = createButtonPanel();
+        mainPanel.add(btnPanel, BorderLayout.SOUTH);
+
+        add(mainPanel, BorderLayout.CENTER);
+    }
+
+    private JPanel createTablePanel() {
+        JPanel panel = new JPanel(new BorderLayout(10, 10));
+        panel.setBackground(Color.WHITE);
+        panel.setBorder(new LineBorder(LIGHT_GRAY, 1));
+        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
         model = new DefaultTableModel(new String[]{
                 "Mã HD", "Mã HĐ", "Tháng", "Năm",
@@ -51,25 +89,87 @@ public class GUI_HoaDon extends JPanel {
         };
 
         table = new JTable(model);
-        table.setRowHeight(26);
+        table.setRowHeight(32);
+        table.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        table.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 13));
+        table.getTableHeader().setBackground(PRIMARY_COLOR);
+        table.getTableHeader().setForeground(Color.WHITE);
+        table.setSelectionBackground(PRIMARY_LIGHT);
+        table.setSelectionForeground(Color.WHITE);
+        table.setGridColor(LIGHT_GRAY);
+        table.setShowGrid(true);
+        table.setIntercellSpacing(new Dimension(1, 1));
+
+        // Center align
+        DefaultTableCellRenderer cellRenderer = new DefaultTableCellRenderer();
+        cellRenderer.setHorizontalAlignment(SwingConstants.CENTER);
+        for (int i = 0; i < table.getColumnCount(); i++) {
+            table.getColumnModel().getColumn(i).setCellRenderer(cellRenderer);
+        }
+
         JScrollPane scroll = new JScrollPane(table);
-        add(scroll, BorderLayout.CENTER);
+        scroll.setBorder(new LineBorder(LIGHT_GRAY, 1));
+        panel.add(scroll, BorderLayout.CENTER);
 
-        JPanel pnl = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 5));
-        pnl.setBackground(Color.WHITE);
+        return panel;
+    }
 
-        JButton btnTao = new JButton("➕ Tạo hóa đơn");
-        JButton btnThu = new JButton("💰 Thu tiền");
-        JButton btnReload = new JButton("🔄 Tải lại");
+    private JPanel createButtonPanel() {
+        JPanel panel = new JPanel();
+        panel.setBackground(Color.WHITE);
+        panel.setBorder(new LineBorder(LIGHT_GRAY, 1));
+        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        
+        FlowLayout layout = new FlowLayout(FlowLayout.CENTER, 8, 10);
+        panel.setLayout(layout);
 
-        pnl.add(btnTao);
-        pnl.add(btnThu);
-        pnl.add(btnReload);
-        add(pnl, BorderLayout.SOUTH);
+        JButton btnTao = createStyledButton("Tạo hóa đơn", SUCCESS_COLOR);
+        JButton btnThu = createStyledButton("Thu tiền", WARNING_COLOR);
+        JButton btnReload = createStyledButton("Tải lại", new Color(149, 165, 166));
 
+        panel.add(btnTao);
+        panel.add(btnThu);
+        panel.add(btnReload);
+
+        // ===== EVENTS =====
         btnReload.addActionListener(e -> loadTable());
         btnThu.addActionListener(e -> thuTien());
         btnTao.addActionListener(e -> taoHoaDon());
+
+        return panel;
+    }
+
+    private JButton createStyledButton(String text, Color bgColor) {
+        JButton btn = new JButton(text);
+        btn.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        btn.setBackground(bgColor);
+        btn.setForeground(Color.WHITE);
+        btn.setBorder(BorderFactory.createEmptyBorder(8, 15, 8, 15));
+        btn.setFocusPainted(false);
+        btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        
+        // Hover effect
+        btn.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                btn.setBackground(brightenColor(bgColor));
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                btn.setBackground(bgColor);
+            }
+        });
+        
+        return btn;
+    }
+
+    private Color brightenColor(Color color) {
+        return new Color(
+            Math.min(color.getRed() + 30, 255),
+            Math.min(color.getGreen() + 30, 255),
+            Math.min(color.getBlue() + 30, 255)
+        );
     }
 
     // ================= LOAD TABLE =================
@@ -159,7 +259,7 @@ public class GUI_HoaDon extends JPanel {
         pnlContent.add(Box.createVerticalStrut(10));
 
         // ------- PHẦN 2: NHẬP CHỈ SỐ -------
-        JPanel pnl2 = createSection("⚡ NHẬP CHỈ SỐ ĐIỆN NƯỚC");
+        JPanel pnl2 = createSection("NHẬP CHỈ SỐ ĐIỆN NƯỚC");
         
         JTextField txtChiSoDien = new JTextField();
         JTextField txtChiSoNuoc = new JTextField();
@@ -171,10 +271,10 @@ public class GUI_HoaDon extends JPanel {
         pnlContent.add(Box.createVerticalStrut(10));
 
         // ------- PHẦN 3: CHI TIẾT TÍNH TOÁN -------
-        JPanel pnl3 = createSection("💰 CHI TIẾT TÍNH TOÁN");
+        JPanel pnl3 = createSection("CHI TIẾT TÍNH TOÁN");
         
         JLabel lblSuDungDien = new JLabel("Sử dụng điện: 0 kWh (Giá: 3.500 VNĐ/kWh)");
-        JLabel lblSuDungNuoc = new JLabel("Sử dụng nước: 0 m³ (Giá: 7.000 VNĐ/m³)");
+        JLabel lblSuDungNuoc = new JLabel("Sử dụng nước: 0 m³ (Giá: 20.000 VNĐ/m³)");
         lblSuDungDien.setFont(new Font("Segoe UI", Font.PLAIN, 11));
         lblSuDungNuoc.setFont(new Font("Segoe UI", Font.PLAIN, 11));
         lblSuDungDien.setForeground(new Color(100, 100, 100));
@@ -184,11 +284,13 @@ public class GUI_HoaDon extends JPanel {
         txtDien.setEditable(false);
         txtDien.setBackground(new Color(220, 240, 220));
         txtDien.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        txtDien.setText("0");
         
         JTextField txtNuoc = new JTextField();
         txtNuoc.setEditable(false);
         txtNuoc.setBackground(new Color(220, 240, 220));
         txtNuoc.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        txtNuoc.setText("0");
 
         pnl3.add(lblSuDungDien);
         pnl3.add(createRow("Tiền điện:", txtDien));
@@ -199,7 +301,7 @@ public class GUI_HoaDon extends JPanel {
         pnlContent.add(Box.createVerticalStrut(10));
 
         // ------- PHẦN 4: CHI PHÍ KHÁC -------
-        JPanel pnl4 = createSection("🏠 CHI PHÍ KHÁC");
+        JPanel pnl4 = createSection("CHI PHÍ KHÁC");
         
         JTextField txtInternet = new JTextField("0");
         JTextField txtRac = new JTextField("0");
@@ -225,6 +327,7 @@ public class GUI_HoaDon extends JPanel {
         txtTong.setBackground(new Color(255, 240, 240));
         txtTong.setFont(new Font("Segoe UI", Font.BOLD, 16));
         txtTong.setForeground(new Color(200, 0, 0));
+        txtTong.setText("0");
         
         pnl5.add(Box.createHorizontalStrut(10));
         pnl5.add(lblTongTitle);
@@ -241,7 +344,7 @@ public class GUI_HoaDon extends JPanel {
         dialog.add(scroll, BorderLayout.CENTER);
 
         // ========== BUTTONS ==========
-        JButton btnOK = new JButton("✓ LẬP HÓA ĐƠN");
+        JButton btnOK = new JButton("LẬP HÓA ĐƠN");
         JButton btnCancel = new JButton("✕ HỦY");
         btnOK.setFont(new Font("Segoe UI", Font.BOLD, 12));
         btnCancel.setFont(new Font("Segoe UI", Font.PLAIN, 12));
@@ -253,13 +356,23 @@ public class GUI_HoaDon extends JPanel {
 
         // ====== EVENTS ======
 
-        cboHopDong.addActionListener(e -> taoCboHopDongAction(cboHopDong, txtTienPhong));
+        cboHopDong.addActionListener(e -> {
+            taoCboHopDongAction(cboHopDong, txtTienPhong);
+            tinhTienDienNuoc(cboHopDong, txtThang, txtNam, txtChiSoDien, txtChiSoNuoc,
+                txtDien, txtNuoc, lblSuDungDien, lblSuDungNuoc, txtInternet, txtRac, txtTong);
+        });
         
-        txtThang.getDocument().addDocumentListener(new SimpleDocumentListener(() ->
-                taoCboHopDongAction(cboHopDong, txtTienPhong)));
+        txtThang.getDocument().addDocumentListener(new SimpleDocumentListener(() -> {
+            taoCboHopDongAction(cboHopDong, txtTienPhong);
+            tinhTienDienNuoc(cboHopDong, txtThang, txtNam, txtChiSoDien, txtChiSoNuoc,
+                txtDien, txtNuoc, lblSuDungDien, lblSuDungNuoc, txtInternet, txtRac, txtTong);
+        }));
 
-        txtNam.getDocument().addDocumentListener(new SimpleDocumentListener(() ->
-                taoCboHopDongAction(cboHopDong, txtTienPhong)));
+        txtNam.getDocument().addDocumentListener(new SimpleDocumentListener(() -> {
+            taoCboHopDongAction(cboHopDong, txtTienPhong);
+            tinhTienDienNuoc(cboHopDong, txtThang, txtNam, txtChiSoDien, txtChiSoNuoc,
+                txtDien, txtNuoc, lblSuDungDien, lblSuDungNuoc, txtInternet, txtRac, txtTong);
+        }));
 
         // Khi nhập số chỉ mới, tính tự động tiền
         DocumentListener dlChiSo = new SimpleDocumentListener(() ->
@@ -275,13 +388,33 @@ public class GUI_HoaDon extends JPanel {
         txtInternet.getDocument().addDocumentListener(dlInternet);
         txtRac.getDocument().addDocumentListener(dlInternet);
 
+        // Tính giá trị ban đầu khi mở form
+        taoCboHopDongAction(cboHopDong, txtTienPhong);
+        tinhTienDienNuoc(cboHopDong, txtThang, txtNam, txtChiSoDien, txtChiSoNuoc,
+            txtDien, txtNuoc, lblSuDungDien, lblSuDungNuoc, txtInternet, txtRac, txtTong);
+
         btnCancel.addActionListener(e -> dialog.dispose());
 
         btnOK.addActionListener(e -> {
             try {
                 DTO_HopDong hopDong = (DTO_HopDong) cboHopDong.getSelectedItem();
+                if (hopDong == null) {
+                    JOptionPane.showMessageDialog(dialog, "❌ Vui lòng chọn hợp đồng!");
+                    return;
+                }
+
                 int thang = Integer.parseInt(txtThang.getText());
                 int nam = Integer.parseInt(txtNam.getText());
+
+                if (thang < 1 || thang > 12) {
+                    JOptionPane.showMessageDialog(dialog, "❌ Tháng không hợp lệ!");
+                    return;
+                }
+
+                if (nam < 2000) {
+                    JOptionPane.showMessageDialog(dialog, "❌ Năm không hợp lệ!");
+                    return;
+                }
 
                 if (bll.existsHoaDon(hopDong.getMaHopDong(), thang, nam)) {
                     JOptionPane.showMessageDialog(dialog,
@@ -289,16 +422,78 @@ public class GUI_HoaDon extends JPanel {
                     return;
                 }
 
-                double phong = Double.parseDouble(txtTienPhong.getText());
-                double dien = Double.parseDouble(txtDien.getText());
-                double nuoc = Double.parseDouble(txtNuoc.getText());
-                double internet = Double.parseDouble(txtInternet.getText());
-                double rac = Double.parseDouble(txtRac.getText());
+                double phong = CurrencyUtil.parseVND(txtTienPhong.getText());
+                double dien = CurrencyUtil.parseVND(txtDien.getText());
+                double nuoc = CurrencyUtil.parseVND(txtNuoc.getText());
+                double internet = CurrencyUtil.parseVND(txtInternet.getText());
+                double rac = CurrencyUtil.parseVND(txtRac.getText());
                 double tong = phong + dien + nuoc + internet + rac;
                 
                 // Lấy số chỉ mới từ form
-                double chiSoDienMoi = Double.parseDouble(txtChiSoDien.getText());
-                double chiSoNuocMoi = Double.parseDouble(txtChiSoNuoc.getText());
+                double chiSoDienMoi = Double.parseDouble(txtChiSoDien.getText().trim());
+                double chiSoNuocMoi = Double.parseDouble(txtChiSoNuoc.getText().trim());
+
+                // ================== BƯỚC 1: LƯU CHỈ SỐ ĐIỆN NƯỚC ==================
+                DTO_ChiSoDienNuoc chiSoHienTai = bllChiSo.getByMonth(hopDong.getMaHopDong(), thang, nam);
+                boolean daTaoMoiChiSo = false;
+                int maChiSoMoi = -1;
+
+                double backupDienMoi = 0;
+                double backupNuocMoi = 0;
+
+                boolean luuChiSo;
+                if (chiSoHienTai != null) {
+                    backupDienMoi = chiSoHienTai.getChiSoHienTaiDien();
+                    backupNuocMoi = chiSoHienTai.getChiSoHienTaiNuoc();
+
+                    if (chiSoDienMoi < chiSoHienTai.getChiSoTruocDoDien()
+                            || chiSoNuocMoi < chiSoHienTai.getChiSoTruocDoNuoc()) {
+                        JOptionPane.showMessageDialog(dialog,
+                                "❌ Số mới phải lớn hơn hoặc bằng số cũ của tháng này!");
+                        return;
+                    }
+
+                    luuChiSo = bllChiSo.updateChiSoHienTai(
+                            chiSoHienTai.getMaChiSo(),
+                            chiSoDienMoi,
+                            chiSoNuocMoi
+                    );
+                } else {
+                    DTO_ChiSoDienNuoc chiSoNew = new DTO_ChiSoDienNuoc();
+                    chiSoNew.setMaHopDong(hopDong.getMaHopDong());
+                    chiSoNew.setThang(thang);
+                    chiSoNew.setNam(nam);
+                    chiSoNew.setChiSoHienTaiDien(chiSoDienMoi);
+                    chiSoNew.setChiSoHienTaiNuoc(chiSoNuocMoi);
+
+                    DTO_ChiSoDienNuoc chiSoTruoc = bllChiSo.getPreviousMonth(hopDong.getMaHopDong(), thang, nam);
+                    if (chiSoTruoc != null) {
+                        chiSoNew.setChiSoTruocDoDien(chiSoTruoc.getChiSoHienTaiDien());
+                        chiSoNew.setChiSoTruocDoNuoc(chiSoTruoc.getChiSoHienTaiNuoc());
+                    }
+
+                    if (chiSoDienMoi < chiSoNew.getChiSoTruocDoDien()
+                            || chiSoNuocMoi < chiSoNew.getChiSoTruocDoNuoc()) {
+                        JOptionPane.showMessageDialog(dialog,
+                                "❌ Số mới phải lớn hơn hoặc bằng số tháng trước!");
+                        return;
+                    }
+
+                    luuChiSo = bllChiSo.lapChiSo(chiSoNew);
+                    if (luuChiSo) {
+                        DTO_ChiSoDienNuoc chiSoDaTao = bllChiSo.getByMonth(hopDong.getMaHopDong(), thang, nam);
+                        if (chiSoDaTao != null) {
+                            daTaoMoiChiSo = true;
+                            maChiSoMoi = chiSoDaTao.getMaChiSo();
+                        }
+                    }
+                }
+
+                if (!luuChiSo) {
+                    JOptionPane.showMessageDialog(dialog,
+                            "❌ Không thể lưu chỉ số điện nước. Hóa đơn chưa được tạo.");
+                    return;
+                }
 
                 DTO_HoaDon hd = new DTO_HoaDon();
                 hd.setMaHopDong(hopDong.getMaHopDong());
@@ -312,51 +507,23 @@ public class GUI_HoaDon extends JPanel {
                 hd.setTongTien(tong);
                 hd.setTrangThai("Chưa thanh toán");
 
+                // ================== BƯỚC 2: LẬP HÓA ĐƠN ==================
                 if (bll.lapHoaDon(hd)) {
-                    // Lưu số chỉ mới vào ChiSoDienNuoc
-                    DTO_ChiSoDienNuoc chiSo = bllChiSo.getByMonth(hopDong.getMaHopDong(), thang, nam);
-                    if (chiSo != null) {
-                        // Cập nhật chỉ số hiện tại (giữ nguyên số cũ)
-                        boolean luuChiSo = bllChiSo.updateChiSoHienTai(chiSo.getMaChiSo(), chiSoDienMoi, chiSoNuocMoi);
-                        if (!luuChiSo) {
-                            System.err.println("⚠️ Cảnh báo: Không thể cập nhật chỉ số điện nước!");
-                        }
-                    } else {
-                        // Nếu chưa có, tạo mới
-                        DTO_ChiSoDienNuoc chiSoNew = new DTO_ChiSoDienNuoc();
-                        chiSoNew.setMaHopDong(hopDong.getMaHopDong());
-                        chiSoNew.setThang(thang);
-                        chiSoNew.setNam(nam);
-                        chiSoNew.setChiSoHienTaiDien(chiSoDienMoi);
-                        chiSoNew.setChiSoHienTaiNuoc(chiSoNuocMoi);
-                        
-                        // Lấy số cũ từ tháng trước
-                        DTO_ChiSoDienNuoc chiSoTruoc = bllChiSo.getPreviousMonth(hopDong.getMaHopDong(), thang, nam);
-                        if (chiSoTruoc != null) {
-                            chiSoNew.setChiSoTruocDoDien(chiSoTruoc.getChiSoHienTaiDien());
-                            chiSoNew.setChiSoTruocDoNuoc(chiSoTruoc.getChiSoHienTaiNuoc());
-                        }
-                        
-                        boolean luuChiSo = bllChiSo.lapChiSo(chiSoNew);
-                        if (!luuChiSo) {
-                            System.err.println("❌ Lỗi: Không thể lưu chỉ số điện nước mới!");
-                            System.err.println("   Kiểm tra: Số mới phải > Số cũ");
-                            System.err.println("   Số điện nhập: " + chiSoDienMoi);
-                            if (chiSoTruoc != null) {
-                                System.err.println("   Số điện tháng trước: " + chiSoTruoc.getChiSoHienTaiDien());
-                            }
-                        }
-                    }
-                    
                     JOptionPane.showMessageDialog(dialog, "✅ Lập hóa đơn thành công!");
                     dialog.dispose();
                     loadTable();
                 } else {
+                    // Rollback mềm dữ liệu chỉ số nếu hóa đơn thất bại
+                    if (daTaoMoiChiSo && maChiSoMoi > 0) {
+                        bllChiSo.deleteChiSo(maChiSoMoi);
+                    } else if (chiSoHienTai != null) {
+                        bllChiSo.updateChiSoHienTai(chiSoHienTai.getMaChiSo(), backupDienMoi, backupNuocMoi);
+                    }
+
                     JOptionPane.showMessageDialog(dialog, "❌ Lập hóa đơn thất bại!");
                 }
 
-            } catch (Exception ex) {
-                ex.printStackTrace();
+            } catch (IllegalArgumentException ex) {
                 JOptionPane.showMessageDialog(dialog, "❌ Dữ liệu không hợp lệ!");
             }
         });
@@ -404,29 +571,25 @@ public class GUI_HoaDon extends JPanel {
                           JTextField txtNuoc, JTextField txtInternet,
                           JTextField txtRac, JTextField txtTong) {
         try {
-            double phong = Double.parseDouble(txtPhong.getText());
-            double dien = Double.parseDouble(txtDien.getText());
-            double nuoc = Double.parseDouble(txtNuoc.getText());
-            double internet = Double.parseDouble(txtInternet.getText());
-            double rac = Double.parseDouble(txtRac.getText());
+            double phong = CurrencyUtil.parseVND(txtPhong.getText());
+            double dien = CurrencyUtil.parseVND(txtDien.getText());
+            double nuoc = CurrencyUtil.parseVND(txtNuoc.getText());
+            double internet = CurrencyUtil.parseVND(txtInternet.getText());
+            double rac = CurrencyUtil.parseVND(txtRac.getText());
 
-            txtTong.setText(String.valueOf(phong + dien + nuoc + internet + rac));
-        } catch (Exception ignored) {
+            txtTong.setText(CurrencyUtil.formatVNDNumber(phong + dien + nuoc + internet + rac));
+        } catch (NumberFormatException ignored) {
         }
     }
     
     // ================= CẬP NHẬT CHỈ SỐ ĐIỆN NƯỚC =================
     private void taoCboHopDongAction(JComboBox<DTO_HopDong> cboHopDong, 
                                      JTextField txtTienPhong) {
-        try {
-            DTO_HopDong hopDong = (DTO_HopDong) cboHopDong.getSelectedItem();
-            if (hopDong == null) return;
-            
-            // Cập nhật tiền phòng
-            txtTienPhong.setText(String.valueOf(hopDong.getGiaThue()));
-            
-        } catch (Exception ignored) {
+        DTO_HopDong hopDong = (DTO_HopDong) cboHopDong.getSelectedItem();
+        if (hopDong == null) {
+            return;
         }
+        txtTienPhong.setText(CurrencyUtil.formatVNDNumber(hopDong.getGiaThue()));
     }
     
     // ================= TÍNH TIỀN ĐIỆN NƯỚC =================
@@ -444,10 +607,6 @@ public class GUI_HoaDon extends JPanel {
             int thang = Integer.parseInt(txtThang.getText());
             int nam = Integer.parseInt(txtNam.getText());
             
-            // Lấy số chỉ mới từ form
-            double chiSoDienMoi = Double.parseDouble(txtChiSoDien.getText().isEmpty() ? "0" : txtChiSoDien.getText());
-            double chiSoNuocMoi = Double.parseDouble(txtChiSoNuoc.getText().isEmpty() ? "0" : txtChiSoNuoc.getText());
-            
             // Lấy số cũ từ tháng trước
             DTO_ChiSoDienNuoc chiSoTruoc = bllChiSo.getByMonth(maHopDong, thang - 1 <= 0 ? 12 : thang - 1, 
                                                                 thang - 1 <= 0 ? nam - 1 : nam);
@@ -459,6 +618,13 @@ public class GUI_HoaDon extends JPanel {
                 chiSoDienCu = chiSoTruoc.getChiSoHienTaiDien();
                 chiSoNuocCu = chiSoTruoc.getChiSoHienTaiNuoc();
             }
+
+            // Lấy số chỉ mới từ form
+            // Nếu đang để trống thì mặc định bằng số cũ để tránh tổng tiền bị "nhảy" khi người dùng đang nhập
+            String dienMoiText = txtChiSoDien.getText().trim();
+            String nuocMoiText = txtChiSoNuoc.getText().trim();
+            double chiSoDienMoi = dienMoiText.isEmpty() ? chiSoDienCu : Double.parseDouble(dienMoiText);
+            double chiSoNuocMoi = nuocMoiText.isEmpty() ? chiSoNuocCu : Double.parseDouble(nuocMoiText);
             
             // Tính sử dụng = số mới - số cũ
             double suDungDien = Math.max(0, chiSoDienMoi - chiSoDienCu);
@@ -469,31 +635,34 @@ public class GUI_HoaDon extends JPanel {
             double tienNuoc = suDungNuoc * GIA_NUOC;
             
             // Cập nhật thông tin chi tiết
-            lblSuDungDien.setText(String.format("Sử dụng điện: %.1f kWh (Giá: 3.500 VNĐ/kWh) = %.0f VNĐ", 
-                                                 suDungDien, tienDien));
-            lblSuDungNuoc.setText(String.format("Sử dụng nước: %.1f m³ (Giá: 7.000 VNĐ/m³) = %.0f VNĐ", 
-                                                suDungNuoc, tienNuoc));
-            
-            txtDien.setText(String.format("%.0f", tienDien));
-            txtNuoc.setText(String.format("%.0f", tienNuoc));
+lblSuDungDien.setText(String.format("Sử dụng điện: %.1f kWh (Giá: 3.500 VNĐ/kWh) = %s", 
+                    suDungDien, CurrencyUtil.formatVND((long)tienDien)));
+        lblSuDungNuoc.setText(String.format("Sử dụng nước: %.1f m³ (Giá: 20.000 VNĐ/m³) = %s", 
+                    suDungNuoc, CurrencyUtil.formatVND((long)tienNuoc)));
+
+            txtDien.setText(CurrencyUtil.formatVNDNumber(tienDien));
+            txtNuoc.setText(CurrencyUtil.formatVNDNumber(tienNuoc));
             
             // Tính lại tổng tiền
-            tinhTong(new JTextField(String.valueOf(hopDong.getGiaThue())), txtDien, txtNuoc, txtInternet, txtRac, txtTong);
+            tinhTong(new JTextField(CurrencyUtil.formatVNDNumber(hopDong.getGiaThue())), txtDien, txtNuoc, txtInternet, txtRac, txtTong);
             
-        } catch (Exception ignored) {
+        } catch (NumberFormatException ignored) {
         }
     }
 
     // ================= DOCUMENT LISTENER HELPER =================
     static class SimpleDocumentListener implements DocumentListener {
-        private Runnable callback;
+        private final Runnable callback;
 
         public SimpleDocumentListener(Runnable callback) {
             this.callback = callback;
         }
 
+        @Override
         public void insertUpdate(DocumentEvent e) { callback.run(); }
+        @Override
         public void removeUpdate(DocumentEvent e) { callback.run(); }
+        @Override
         public void changedUpdate(DocumentEvent e) { callback.run(); }
     }
 }

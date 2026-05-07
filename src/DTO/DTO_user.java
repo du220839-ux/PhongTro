@@ -10,6 +10,7 @@ public class DTO_user {
     private String role;
     private int maPhong;
     private int maKH;
+    private boolean batBuocDoiMatKhau;
 
     // ===== GET SET =====
 
@@ -74,5 +75,13 @@ public class DTO_user {
 
     public void setMaKH(int maKH) {
         this.maKH = maKH;
+    }
+
+    public boolean isBatBuocDoiMatKhau() {
+        return batBuocDoiMatKhau;
+    }
+
+    public void setBatBuocDoiMatKhau(boolean batBuocDoiMatKhau) {
+        this.batBuocDoiMatKhau = batBuocDoiMatKhau;
     }
 }

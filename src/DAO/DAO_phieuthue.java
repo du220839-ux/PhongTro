@@ -3,8 +3,13 @@ package DAO;
 import DTO.DTO_phieuthue;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class DAO_phieuthue {
+
+    private static final Logger LOGGER = Logger.getLogger(DAO_phieuthue.class.getName());
 
     public static boolean them(DTO_phieuthue pt) {
         String sql = "INSERT INTO phieuthue "
@@ -12,9 +17,8 @@ public class DAO_phieuthue {
                    + " tenKH, tuoi, sdt, soCMND, ngaythue) "
                    + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
-        try {
-            Connection conn = connection.getConnection(); // hàm kết nối của bạn
-            PreparedStatement ps = conn.prepareStatement(sql);
+           try (Connection conn = connection.getConnection();
+               PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setInt(1, pt.getMaphong());
             ps.setString(2, pt.getTenphong());
@@ -28,8 +32,8 @@ public class DAO_phieuthue {
 
             return ps.executeUpdate() > 0;
 
-        } catch (Exception e) {
-            e.printStackTrace();
+        } catch (SQLException | RuntimeException e) {
+            LOGGER.log(Level.WARNING, "Không thể thêm phiếu thuê");
             return false;
         }
     }

@@ -3,58 +3,79 @@ package DAO;
 import DTO.DTO_user;
 import GUI.thongbao;
 import java.sql.*;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import util.PasswordUtil;
 
 public class DAO_dangky {
 
+    private static final Logger LOGGER = Logger.getLogger(DAO_dangky.class.getName());
+
     public static int dangKy(DTO_user user) {
 
-        Connection conn = null;
-        PreparedStatement psCheck = null;
-        PreparedStatement psInsert = null;
-        ResultSet rs = null;
-
-        try {
-            conn = connection.getConnection();
+        try (Connection conn = connection.getConnection()) {
 
             // ===== 1. Kiểm tra trùng username =====
             String checkSQL = "SELECT tenuser FROM [dbo].[user] WHERE tenuser = ?";
-            psCheck = conn.prepareStatement(checkSQL);
-            psCheck.setString(1, user.getTendangnhap());
+            try (PreparedStatement psCheck = conn.prepareStatement(checkSQL)) {
+                psCheck.setString(1, user.getTendangnhap());
 
-            rs = psCheck.executeQuery();
-
-            if (rs.next()) {
-                thongbao.thongbao("Tên đăng nhập đã tồn tại!", "Thông báo");
-                return 0;
+                try (ResultSet rs = psCheck.executeQuery()) {
+                    if (rs.next()) {
+                        thongbao.hienThongBao("Tên đăng nhập đã tồn tại!", "Thông báo");
+                        return 0;
+                    }
+                }
             }
 
             // ===== 2. Insert USER =====
             String insertSQL =
                     "INSERT INTO [dbo].[user] " +
-                    "(tenuser, password, hovaten, email, role, maPhong, ngaylap) " +
-                    "VALUES (?, ?, ?, ?, ?, ?, GETDATE())";
+                    "(tenuser, password, hovaten, email, role, maPhong) " +
+                    "VALUES (?, ?, ?, ?, ?, ?)";
 
-            psInsert = conn.prepareStatement(insertSQL);
+            try (PreparedStatement psInsert = conn.prepareStatement(insertSQL)) {
 
-            psInsert.setString(1, user.getTendangnhap());
-            psInsert.setString(2, user.getMk());
-            psInsert.setString(3, user.getHovaten());
-            psInsert.setString(4, user.getEmail());
-            psInsert.setString(5, "user");   // ⭐ MẶC ĐỊNH USER
-            psInsert.setInt(6, user.getMaPhong());
+                String tenuser = user.getTendangnhap().trim();
+                String hashedPassword = PasswordUtil.hashPassword(user.getMk());
+                String hovaten = user.getHovaten().trim();
+                String email = user.getEmail().trim();
+                String role = user.getRole() != null ? user.getRole() : "user";
+                
+                // DEBUG: Log độ dài các field
+                LOGGER.info("DEBUG - Độ dài các field:");
+                LOGGER.info("  tenuser: " + tenuser.length() + " - [" + tenuser + "]");
+                LOGGER.info("  password (hashed): " + hashedPassword.length() + " - [" + hashedPassword.substring(0, Math.min(50, hashedPassword.length())) + "...]");
+                LOGGER.info("  hovaten: " + hovaten.length() + " - [" + hovaten + "]");
+                LOGGER.info("  email: " + email.length() + " - [" + email + "]");
+                LOGGER.info("  role: " + role.length() + " - [" + role + "]");
+                LOGGER.info("  maPhong: " + user.getMaPhong());
+                
+                psInsert.setString(1, tenuser);
+                psInsert.setString(2, hashedPassword);
+                psInsert.setString(3, hovaten);
+                psInsert.setString(4, email);
+                psInsert.setString(5, role);
+                // Xử lý maPhong null/0
+                if (user.getMaPhong() > 0) {
+                    psInsert.setInt(6, user.getMaPhong());
+                } else {
+                    psInsert.setNull(6, java.sql.Types.INTEGER);
+                }
 
-            int kq = psInsert.executeUpdate();
+                int kq = psInsert.executeUpdate();
 
-            if (kq > 0)
-                thongbao.thongbao("Đăng ký thành công!", "Thông báo");
-            else
-                thongbao.thongbao("Đăng ký thất bại!", "Thông báo");
+                if (kq > 0)
+                    thongbao.hienThongBao("Đăng ký thành công!", "Thông báo");
+                else
+                    thongbao.hienThongBao("Đăng ký thất bại!", "Thông báo");
 
-            return kq;
+                return kq;
+            }
 
         } catch (Exception e) {
-            e.printStackTrace();
-            thongbao.thongbao("Lỗi hệ thống!", "Thông báo");
+            LOGGER.log(Level.WARNING, "Lỗi hệ thống khi đăng ký: " + e.getMessage(), e);
+            thongbao.hienThongBao("Lỗi hệ thống: " + e.getMessage(), "Thông báo");
             return 0;
         }
     }
@@ -78,7 +99,7 @@ public class DAO_dangky {
         return ps.executeUpdate();
 
     } catch (Exception e) {
-        e.printStackTrace();
+        LOGGER.log(Level.WARNING, "Không thể sửa tài khoản");
         return 0;
     }
 }

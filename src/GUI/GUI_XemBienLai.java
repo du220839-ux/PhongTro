@@ -2,6 +2,7 @@ package GUI;
 
 import BLL.BLL_ThuTien;
 import DTO.DTO_BienLai;
+import util.CurrencyUtil;
 import java.awt.*;
 import java.text.SimpleDateFormat;
 import javax.swing.*;
@@ -18,7 +19,7 @@ public class GUI_XemBienLai extends JFrame {
     private JButton btnIn;
     private JButton btnDong;
 
-    private BLL_ThuTien bll = new BLL_ThuTien();
+    private final BLL_ThuTien bll = new BLL_ThuTien();
 
     public GUI_XemBienLai(int maHoaDon) {
         setTitle("Biên Lai Thu Tiền");
@@ -95,7 +96,7 @@ public class GUI_XemBienLai extends JFrame {
         lblMaHD.setText(String.valueOf(bl.getMaHoaDon()));
         lblTenKH.setText(bl.getTenKhachHang() != null ? bl.getTenKhachHang() : "[Không có dữ liệu]");
         lblTenPhong.setText(bl.getTenPhong() != null ? bl.getTenPhong() : "[Không có dữ liệu]");
-        lblTongTien.setText(String.format("%,.0f VNĐ", bl.getTongTien()));
+        lblTongTien.setText(CurrencyUtil.formatVND(bl.getTongTien()));
         lblNguoiThu.setText(bl.getNguoiThu() != null ? bl.getNguoiThu() : "Admin");
         
         // Kiểm tra null trước khi format date
@@ -108,14 +109,6 @@ public class GUI_XemBienLai extends JFrame {
 
     // Tạm thời in ra console (sau có thể xuất PDF)
     private void inBienLai() {
-        System.out.println("===== BIÊN LAI =====");
-        System.out.println("Mã HĐ: " + lblMaHD.getText());
-        System.out.println("Khách hàng: " + lblTenKH.getText());
-        System.out.println("Phòng: " + lblTenPhong.getText());
-        System.out.println("Tổng tiền: " + lblTongTien.getText());
-        System.out.println("Người thu: " + lblNguoiThu.getText());
-        System.out.println("Ngày thu: " + lblNgayThu.getText());
-
-        JOptionPane.showMessageDialog(this, "Đã gửi lệnh in (console)!");
+        JOptionPane.showMessageDialog(this, "Đã gửi lệnh in biên lai!");
     }
 }

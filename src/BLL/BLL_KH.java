@@ -15,34 +15,34 @@ public class BLL_KH {
 
     public static boolean ktKH(DTO.DTO_KH kh) {
         if (kh.getTenKH().trim().equals("")) {
-            thongbao.thongbao("không để trống tên khách hàng", "thông báo");
+            thongbao.hienThongBao("không để trống tên khách hàng", "thông báo");
             return false;
 
         }
         if (kh.getTuoi() < 0) {
-            thongbao.thongbao("sai tuổi", "thông báo");
+            thongbao.hienThongBao("sai tuổi", "thông báo");
             return false;
 
         }
        String sdttest = "[0-9]{10}";
         String cmndtest = "[0-9]{12}";
         if (!kh.getSdt().matches(sdttest)) {
-            thongbao.thongbao("nhập số vào sdt", "thông báo");
+            thongbao.hienThongBao("nhập số vào sdt", "thông báo");
             return false;
 
         }
         if (!kh.getCMND().matches(cmndtest)) {
-            thongbao.thongbao("nhập số vào CMND", "thông báo");
+            thongbao.hienThongBao("nhập số vào CMND", "thông báo");
             return false;
 
         }
         if (kh.getSdt().length()!=10) {
-            thongbao.thongbao("sdt có 10 số", "thông báo");
+            thongbao.hienThongBao("sdt có 10 số", "thông báo");
             return false;
             
         }
         if (kh.getCMND().length()!=12) {
-            thongbao.thongbao("số CMND có 12 số", "thông báo");
+            thongbao.hienThongBao("số CMND có 12 số", "thông báo");
             return false;
         }
         return true;
@@ -50,7 +50,7 @@ public class BLL_KH {
     }
     public static boolean ktLoaiKH(String tenloai,String mota){
         if (tenloai.trim().equals("")) {
-            thongbao.thongbao("tên không được để trống", "thông báo");
+            thongbao.hienThongBao("tên không được để trống", "thông báo");
             return false;
         }
         return true;

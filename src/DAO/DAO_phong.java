@@ -1,10 +1,15 @@
 package DAO;
 
 import DTO.DTO_phong;
+import util.CurrencyUtil;
 import java.sql.*;
 import java.util.ArrayList;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class DAO_phong {
+
+    private static final Logger LOGGER = Logger.getLogger(DAO_phong.class.getName());
 
     // ===== LẤY TẤT CẢ PHÒNG =====
     public static ArrayList<DTO_phong> getAll() {
@@ -27,7 +32,7 @@ public class DAO_phong {
             }
 
         } catch (Exception e) {
-            e.printStackTrace();
+            LOGGER.log(Level.WARNING, "Không thể lấy danh sách phòng");
         }
         return list;
     }
@@ -49,7 +54,7 @@ public class DAO_phong {
             return ps.executeUpdate() > 0;
 
         } catch (Exception e) {
-            e.printStackTrace();
+            LOGGER.log(Level.WARNING, "Không thể thêm phòng");
             return false;
         }
     }
@@ -71,7 +76,7 @@ public class DAO_phong {
             return ps.executeUpdate() > 0;
 
         } catch (Exception e) {
-            e.printStackTrace();
+            LOGGER.log(Level.WARNING, "Không thể cập nhật phòng");
             return false;
         }
     }
@@ -88,7 +93,7 @@ public class DAO_phong {
             return ps.executeUpdate() > 0;
 
         } catch (Exception e) {
-            e.printStackTrace();
+            LOGGER.log(Level.WARNING, "Không thể cập nhật trạng thái phòng");
             return false;
         }
     }
@@ -104,7 +109,7 @@ public class DAO_phong {
             return ps.executeUpdate() > 0;
 
         } catch (Exception e) {
-            e.printStackTrace();
+            LOGGER.log(Level.WARNING, "Không thể xóa phòng");
             return false;
         }
     }
@@ -130,7 +135,7 @@ public class DAO_phong {
             }
 
         } catch (Exception e) {
-            e.printStackTrace();
+            LOGGER.log(Level.WARNING, "Không thể lấy danh sách phòng trống");
         }
         return list;
     }
@@ -146,7 +151,7 @@ public class DAO_phong {
             if (rs.next()) return rs.getInt(1);
 
         } catch (Exception e) {
-            e.printStackTrace();
+            LOGGER.log(Level.WARNING, "Không thể thống kê phòng theo trạng thái");
         }
         return 0;
     }
@@ -183,7 +188,7 @@ public class DAO_phong {
         }
 
     } catch (Exception e) {
-        e.printStackTrace();
+        LOGGER.log(Level.WARNING, "Không thể lấy phòng theo mã");
     }
 
     return null;
@@ -210,7 +215,8 @@ public static ArrayList<String[]> thongTinPhongTrangChu() {
         while (rs.next()) {
 
             String tenPhong = rs.getString("tenphong");
-            String gia = rs.getString("gia");
+            double giaValue = rs.getDouble("gia");
+            String gia = CurrencyUtil.formatVNDNumber(giaValue);
             String tenKH = rs.getString("tenKH");
 
             if (tenKH == null)
@@ -220,7 +226,7 @@ public static ArrayList<String[]> thongTinPhongTrangChu() {
         }
 
     } catch (Exception e) {
-        e.printStackTrace();
+        LOGGER.log(Level.WARNING, "Không thể lấy thông tin phòng trang chủ");
     }
 
     return list;

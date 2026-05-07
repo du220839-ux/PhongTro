@@ -6,9 +6,13 @@ import java.text.NumberFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class ChuyenDoi  {
 //chuyển đổi từ string->date
+
+    private static final Logger LOGGER = Logger.getLogger(ChuyenDoi.class.getName());
 
     static DateFormat df = new SimpleDateFormat("dd/mm/yy");
 
@@ -16,7 +20,7 @@ public class ChuyenDoi  {
         try {
             return df.parse(ngay);
         } catch (ParseException ex) {
-            System.out.println("lỗi ngày");
+            LOGGER.log(Level.FINE, "Lỗi chuyển đổi ngày");
         }
         return null;
     }
@@ -35,7 +39,7 @@ public class ChuyenDoi  {
         try {
             return NumberFormat.getNumberInstance().parse(chuSo).doubleValue();
         } catch (ParseException ex) {
-            System.out.println("lỗi chuyển số");
+            LOGGER.log(Level.FINE, "Lỗi chuyển đổi số");
             return 0;
         }
     }

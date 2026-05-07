@@ -8,8 +8,8 @@ import javax.swing.*;
 import javax.swing.border.*;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
-import javax.swing.table.DefaultTableModel;
 import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.DefaultTableModel;
 
 public class GUI_khachhang extends JPanel {
 
@@ -24,7 +24,6 @@ public class GUI_khachhang extends JPanel {
     private static final Color PRIMARY_COLOR = new Color(41, 128, 185);
     private static final Color PRIMARY_LIGHT = new Color(52, 152, 219);
     private static final Color SUCCESS_COLOR = new Color(46, 204, 113);
-    private static final Color WARNING_COLOR = new Color(230, 126, 34);
     private static final Color DANGER_COLOR = new Color(231, 76, 60);
     private static final Color BACKGROUND_COLOR = new Color(236, 240, 241);
     private static final Color TEXT_COLOR = new Color(44, 62, 80);
@@ -235,7 +234,7 @@ public class GUI_khachhang extends JPanel {
         panel.setLayout(layout);
 
         JButton btnThem = createStyledButton("+ Thêm", SUCCESS_COLOR);
-        JButton btnSua = createStyledButton("✓ Sửa", PRIMARY_COLOR);
+        JButton btnSua = createStyledButton("Sửa", PRIMARY_COLOR);
         JButton btnXoa = createStyledButton("✕ Xóa", DANGER_COLOR);
         JButton btnLamMoi = createStyledButton("↻ Làm mới", new Color(149, 165, 166));
 
@@ -345,7 +344,7 @@ public class GUI_khachhang extends JPanel {
             }
         } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(this, "Vui lòng nhập đúng định dạng số cho tuổi!", "Lỗi nhập liệu", JOptionPane.ERROR_MESSAGE);
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             JOptionPane.showMessageDialog(this, "Lỗi: " + e.getMessage(), "Lỗi", JOptionPane.ERROR_MESSAGE);
         }
     }
@@ -375,7 +374,7 @@ public class GUI_khachhang extends JPanel {
             }
         } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(this, "Vui lòng nhập đúng định dạng số cho tuổi!", "Lỗi nhập liệu", JOptionPane.ERROR_MESSAGE);
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             JOptionPane.showMessageDialog(this, "Lỗi: " + e.getMessage(), "Lỗi", JOptionPane.ERROR_MESSAGE);
         }
     }
@@ -401,7 +400,7 @@ public class GUI_khachhang extends JPanel {
                 } else {
                     JOptionPane.showMessageDialog(this, "Xóa khách hàng thất bại", "Lỗi", JOptionPane.ERROR_MESSAGE);
                 }
-            } catch (Exception e) {
+            } catch (RuntimeException e) {
                 JOptionPane.showMessageDialog(this, "Lỗi khi xóa: " + e.getMessage(), "Lỗi", JOptionPane.ERROR_MESSAGE);
             }
         }

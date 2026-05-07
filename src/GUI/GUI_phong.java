@@ -6,8 +6,9 @@ import java.awt.*;
 import java.awt.event.*;
 import javax.swing.*;
 import javax.swing.border.*;
-import javax.swing.table.DefaultTableModel;
 import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.DefaultTableModel;
+import util.CurrencyUtil;
 
 public class GUI_phong extends JPanel {
 
@@ -21,7 +22,7 @@ public class GUI_phong extends JPanel {
     private JButton btnThem, btnSua, btnXoa, btnLamMoi, btnSuaTrangThai;
 
     private int maPhongDangChon = -1;
-    private BLL_phong bll = new BLL_phong();
+    private final BLL_phong bll = new BLL_phong();
 
     // ===== COLOR PALETTE =====
     private static final Color PRIMARY_COLOR = new Color(41, 128, 185);
@@ -194,7 +195,7 @@ public class GUI_phong extends JPanel {
         panel.setLayout(layout);
 
         btnThem = createStyledButton("+ Thêm", SUCCESS_COLOR);
-        btnSua = createStyledButton("✓ Sửa", PRIMARY_COLOR);
+        btnSua = createStyledButton("Sửa", PRIMARY_COLOR);
         btnXoa = createStyledButton("✕ Xóa", DANGER_COLOR);
         btnLamMoi = createStyledButton("↻ Làm mới", new Color(149, 165, 166));
 
@@ -297,7 +298,7 @@ public class GUI_phong extends JPanel {
                     p.getMaphong(),
                     p.getTenPhong(),
                     p.getDientich(),
-                    String.format("%.0f", p.getGia()),
+                    CurrencyUtil.formatVNDNumber(p.getGia()),
                     p.getTrangthai(),
                     p.getGhichu()
             });
@@ -308,7 +309,7 @@ public class GUI_phong extends JPanel {
         DTO_phong p = new DTO_phong();
         p.setTenPhong(txtTenPhong.getText());
         p.setDientich(Integer.parseInt(txtDienTich.getText()));
-        p.setGia(Double.parseDouble(txtGia.getText()));
+        p.setGia(CurrencyUtil.parseVND(txtGia.getText()));
         p.setTrangthai(cboTrangThai.getSelectedItem().toString());
         p.setGhichu(txtGhiChu.getText());
         return p;
@@ -344,7 +345,7 @@ public class GUI_phong extends JPanel {
             }
         }catch(NumberFormatException e){
             JOptionPane.showMessageDialog(this, "Vui lòng nhập đúng định dạng số!", "Lỗi nhập liệu", JOptionPane.ERROR_MESSAGE);
-        }catch(Exception e){
+        }catch(RuntimeException e){
             JOptionPane.showMessageDialog(this, "Lỗi: " + e.getMessage(), "Lỗi", JOptionPane.ERROR_MESSAGE);
         }
     }
@@ -372,7 +373,7 @@ public class GUI_phong extends JPanel {
             }
         }catch(NumberFormatException e){
             JOptionPane.showMessageDialog(this, "Vui lòng nhập đúng định dạng số!", "Lỗi nhập liệu", JOptionPane.ERROR_MESSAGE);
-        }catch(Exception e){
+        }catch(RuntimeException e){
             JOptionPane.showMessageDialog(this, "Lỗi: " + e.getMessage(), "Lỗi", JOptionPane.ERROR_MESSAGE);
         }
     }
@@ -395,7 +396,7 @@ public class GUI_phong extends JPanel {
                 JOptionPane.showMessageDialog(this, "Xóa phòng thành công!", "Thành công", JOptionPane.INFORMATION_MESSAGE);
                 loadTable();
                 lamMoi();
-            } catch(Exception e) {
+            } catch(RuntimeException e) {
                 JOptionPane.showMessageDialog(this, "Lỗi khi xóa: " + e.getMessage(), "Lỗi", JOptionPane.ERROR_MESSAGE);
             }
         }
